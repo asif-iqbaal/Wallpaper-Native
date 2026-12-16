@@ -1,10 +1,23 @@
+import { ClerkProvider } from "@clerk/expo";
+import { tokenCache } from "@clerk/expo/token-cache";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { UserProvider } from "@/context/UserContext";
 
 export default function RootLayout() {
+  const publishableKey =
+  process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+if (!publishableKey) {
+  throw new Error("Missing Clerk Publishable Key");
+};
+
   return (
+    <ClerkProvider
+    publishableKey={publishableKey}
+    tokenCache={tokenCache}
+    >
     <UserProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
@@ -27,5 +40,6 @@ export default function RootLayout() {
       </ThemeProvider>
     </GestureHandlerRootView>
     </UserProvider>
+    </ClerkProvider>
   );
 }

@@ -1,8 +1,24 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {useHostedAuth} from '@clerk/expo/hosted-auth'
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Account() {
+const { startHostedAuth} = useHostedAuth();
+
+const handleSignIn = async ()=> {
+    try {
+      await startHostedAuth({mode : 'sign-in'});
+
+    } catch (error) {
+      console.log("Failed Sign in : ",error);
+       Alert.alert(
+        "Login failed",
+        "Please try signing in again."
+      );
+    }
+}
+
   return (
     <SafeAreaView style={styles.container}>
       {/* <StatusBar barStyle="dark-content" /> */}
@@ -27,9 +43,7 @@ export default function Account() {
               styles.googleButton,
               pressed && styles.buttonPressed,
             ]}
-            onPress={() => {
-              // Add Google authentication here
-            }}
+            onPress={handleSignIn}
           >
             <FontAwesome name="google" size={22} color="#DB4437" />
 

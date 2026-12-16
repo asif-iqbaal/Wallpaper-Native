@@ -1,17 +1,14 @@
 
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Tabs } from "expo-router";
-import { UserContext } from "@/context/UserContext";
-import { useContext } from "react";
+import { useAuth } from "@clerk/expo";
 
 export default function TabLayout() {
-  const context = useContext(UserContext);
+  const { isLoaded, isSignedIn } = useAuth();
 
-  if (!context) {
-    throw new Error("UserProvider is missing");
+  if (!isLoaded) {
+    return null;
   }
-
-  const { user } = context;
 
   return (
     <Tabs
@@ -44,8 +41,7 @@ export default function TabLayout() {
         name="account"
         options={{
           title: "Account",
-           href: user ? null : undefined,
-          
+          href: isSignedIn ? undefined : null,
           tabBarIcon: ({ color }) => (
             <FontAwesome size={28} name="user" color={color} />
           ),
@@ -56,7 +52,7 @@ export default function TabLayout() {
         name="accountLogin"
         options={{
           title: "Account",
-         href: user ? undefined : null,
+          href: isSignedIn ? null : undefined,
           tabBarIcon: ({ color }) => (
             <FontAwesome size={28} name="user" color={color} />
           ),

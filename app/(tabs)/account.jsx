@@ -10,14 +10,15 @@ import {
   ScrollView,
   Switch,
 } from "react-native";
-
+import { useUser, useClerk } from "@clerk/expo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/context/ThemeContext";
 
 export default function AccountScreen() {
   const [notifications, setNotifications] = useState(true);
-
+  const { user } = useUser();
+  const {signOut} = useClerk();
   const { theme, isDark, toggleTheme } = useTheme();
 
   // Dynamic colors for both themes
@@ -37,7 +38,14 @@ export default function AccountScreen() {
         {
           text: "Log Out",
           style: "destructive",
-          onPress: () => console.log("User logged out"),
+          onPress: async () => {
+            try {
+              await signOut();
+            } catch (error) {
+              console.log("error : ",error);
+              Alert.alert("Error","Ubable to logout");
+            }
+          },
         },
       ]
     );
@@ -85,7 +93,10 @@ export default function AccountScreen() {
           <View style={styles.profileContainer}>
             <View style={styles.imageContainer}>
               <Image
-                source={require("../../assets/images/favicon.png")}
+                source={user?.imageUrl
+                  ?{uri : user.imageUrl}
+                  :require("../../assets/images/favicon.png")
+                }
                 style={styles.headerImage}
               />
 
@@ -95,11 +106,11 @@ export default function AccountScreen() {
             </View>
 
             <Text style={[styles.HeaderName, { color: theme.text }]}>
-              Md Shami
+              {user?.fullName || "User"}
             </Text>
 
             <Text style={[styles.HeaderMail, { color: secondaryText }]}>
-              shamii@gmail.com
+              {user?.primaryEmailAddress?.emailAddress}
             </Text>
           </View>
 

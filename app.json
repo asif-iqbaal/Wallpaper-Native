@@ -38,7 +38,11 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin",
+      "@clerk/expo",
+      "expo-secure-store",
+      "expo-web-browser",
     ],
     "experiments": {
       "typedRoutes": true,
