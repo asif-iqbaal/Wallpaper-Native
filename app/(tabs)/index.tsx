@@ -1,11 +1,14 @@
+
 import DownloadPicture from "@/components/bottomSheet";
 import ImageCard from "@/components/card";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { WallpaperInterface } from "@/constants/interface";
-import { useWallpaper } from "@/hooks/useWallpaper";
+import { getAllWallpaper } from "@/services/wallpaperService";
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   Pressable,
@@ -14,32 +17,67 @@ import {
   TextInput,
   View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const categories = ["All", "Nature", "Abstract", "Minimal", "Dark"];
 
 export default function Explore() {
-  const wallpapers = useWallpaper();
+  const [wallpapers, setWallpapers] = useState<WallpaperInterface[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [openSheet, setOpenSheet] = useState<WallpaperInterface | null>(null);
+  const [openSheet, setOpenSheet] =
+    useState<WallpaperInterface | null>(null);
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
+  // Fetch wallpapers from backend
+  const fetchWallpapers = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const data = await getAllWallpaper();
+    
+      setWallpapers(data.wallpaper || []);
+    } catch (error: any) {
+      console.log("Error fetching wallpapers:", error);
+
+      setError(
+        error.response?.data?.message ||
+          "Failed to load wallpapers. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchWallpapers();
+  }, []);
+
+  // Search and category filtering
   const filteredWallpapers = useMemo(() => {
     return wallpapers.filter((item) => {
       const matchesSearch = item.name
         .toLowerCase()
         .includes(search.toLowerCase());
 
-      // Add category filtering here if your wallpaper
-      // interface contains a category property.
-      return matchesSearch;
+      const matchesCategory =
+        activeCategory === "All" ||
+        item.category.toLowerCase() === activeCategory.toLowerCase();
+
+      return matchesSearch && matchesCategory;
     });
-  }, [wallpapers, search]);
+  }, [wallpapers, search, activeCategory]);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right", "top"]}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["left", "right", "top"]}
+    >
       <ParallaxScrollView
         headerBackgroundColor={{
           dark: "#0F172A",
@@ -59,20 +97,32 @@ export default function Explore() {
           <View style={styles.header}>
             <View>
               <Text style={styles.greeting}>DISCOVER</Text>
-              <Text style={styles.title}>Explore Wallpapers</Text>
+
+              <Text style={styles.title}>
+                Explore Wallpapers
+              </Text>
+
               <Text style={styles.subtitle}>
                 Find the perfect wallpaper for your screen.
               </Text>
             </View>
 
             <View style={styles.headerIcon}>
-              <Ionicons name="sparkles" size={23} color="#6366F1" />
+              <Ionicons
+                name="sparkles"
+                size={23}
+                color="#6366F1"
+              />
             </View>
           </View>
 
           {/* Search */}
           <View style={styles.searchContainer}>
-            <Ionicons name="search" size={21} color="#94A3B8" />
+            <Ionicons
+              name="search"
+              size={21}
+              color="#94A3B8"
+            />
 
             <TextInput
               placeholder="Search wallpapers..."
@@ -84,14 +134,20 @@ export default function Explore() {
 
             {search.length > 0 && (
               <Pressable onPress={() => setSearch("")}>
-                <Ionicons name="close-circle" size={20} color="#94A3B8" />
+                <Ionicons
+                  name="close-circle"
+                  size={20}
+                  color="#94A3B8"
+                />
               </Pressable>
             )}
           </View>
 
           {/* Categories */}
           <View style={styles.categorySection}>
-            <Text style={styles.sectionTitle}>Categories</Text>
+            <Text style={styles.sectionTitle}>
+              Categories
+            </Text>
 
             <FlatList
               data={categories}
@@ -124,38 +180,96 @@ export default function Explore() {
             />
           </View>
 
-          {/* Wallpaper Grid */}
+          {/* Wallpaper Header */}
           <View style={styles.wallpaperHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Popular Wallpapers</Text>
+              <Text style={styles.sectionTitle}>
+                Popular Wallpapers
+              </Text>
+
               <Text style={styles.wallpaperSubtitle}>
                 Explore beautiful collections
               </Text>
             </View>
 
-            <Text style={styles.count}>{filteredWallpapers.length} items</Text>
+            <Text style={styles.count}>
+              {filteredWallpapers.length} items
+            </Text>
           </View>
 
-          <FlatList
-            data={filteredWallpapers}
-            numColumns={2}
-            keyExtractor={(item, index) => `${item.name}-${index}`}
-            renderItem={({ item }) => (
-              <ImageCard wallpaper={item} onPress={() => setOpenSheet(item)} />
-            )}
-            scrollEnabled={false}
-            columnWrapperStyle={styles.columnWrapper}
-            contentContainerStyle={styles.grid}
-            ListEmptyComponent={
-              <View style={styles.emptyContainer}>
-                <Ionicons name="image-outline" size={45} color="#94A3B8" />
-                <Text style={styles.emptyTitle}>No wallpapers found</Text>
-                <Text style={styles.emptySubtitle}>
-                  Try searching for something else.
+          {/* Loading State */}
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator
+                size="large"
+                color="#6366F1"
+              />
+
+              <Text style={styles.loadingText}>
+                Loading wallpapers...
+              </Text>
+            </View>
+          ) : error ? (
+            /* Error State */
+            <View style={styles.emptyContainer}>
+              <Ionicons
+                name="cloud-offline-outline"
+                size={45}
+                color="#94A3B8"
+              />
+
+              <Text style={styles.emptyTitle}>
+                Something went wrong
+              </Text>
+
+              <Text style={styles.emptySubtitle}>
+                {error}
+              </Text>
+
+              <Pressable
+                style={styles.retryButton}
+                onPress={fetchWallpapers}
+              >
+                <Text style={styles.retryText}>
+                  Try Again
                 </Text>
-              </View>
-            }
-          />
+              </Pressable>
+            </View>
+          ) : (
+            /* Wallpaper Grid */
+            <FlatList
+              data={filteredWallpapers}
+              numColumns={2}
+              style={{width:"100%"}}
+              keyExtractor={(item) => item._id}
+              renderItem={({ item }) => (
+                <ImageCard
+                  wallpaper={item}
+                  onPress={() => setOpenSheet(item)}
+                />
+              )}
+              scrollEnabled={false}
+              columnWrapperStyle={styles.columnWrapper}
+              contentContainerStyle={styles.grid}
+              ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                  <Ionicons
+                    name="image-outline"
+                    size={45}
+                    color="#94A3B8"
+                  />
+
+                  <Text style={styles.emptyTitle}>
+                    No wallpapers found
+                  </Text>
+
+                  <Text style={styles.emptySubtitle}>
+                    Try searching for something else.
+                  </Text>
+                </View>
+              }
+            />
+          )}
         </View>
       </ParallaxScrollView>
 
@@ -306,7 +420,7 @@ const styles = StyleSheet.create({
 
   columnWrapper: {
     justifyContent: "space-between",
-    gap: 12,
+    gap: 5,
   },
 
   emptyContainer: {
@@ -326,5 +440,33 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#94A3B8",
     marginTop: 5,
+    textAlign: "center",
+  },
+
+  loadingContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 70,
+  },
+
+  loadingText: {
+    marginTop: 14,
+    fontSize: 14,
+    color: "#64748B",
+    fontWeight: "600",
+  },
+
+  retryButton: {
+    backgroundColor: "#6366F1",
+    paddingHorizontal: 24,
+    paddingVertical: 11,
+    borderRadius: 12,
+    marginTop: 16,
+  },
+
+  retryText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 13,
   },
 });

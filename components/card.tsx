@@ -11,7 +11,7 @@ export default function ImageCard({ wallpaper, onPress }: Props) {
   return (
     <Pressable onPress={onPress} style={styles.card}>
       <Image
-        source={{ uri: wallpaper.uri }}
+        source={{ uri: wallpaper.imageUrl }}
         style={styles.image}
         resizeMode="cover"
       />

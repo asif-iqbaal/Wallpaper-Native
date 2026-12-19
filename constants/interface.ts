@@ -1,4 +1,6 @@
 export interface WallpaperInterface {
-  uri: string;
+  category: any;
+  _id: string;
+  imageUrl: string;
   name: string;
 }

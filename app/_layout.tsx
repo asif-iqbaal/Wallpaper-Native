@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { UserProvider } from "@/context/UserContext";
+import  Toast  from "react-native-toast-message";
 
 export default function RootLayout() {
   const publishableKey =
@@ -37,6 +38,7 @@ if (!publishableKey) {
           }}
         />
       </Stack>
+      <Toast />
       </ThemeProvider>
     </GestureHandlerRootView>
     </UserProvider>
