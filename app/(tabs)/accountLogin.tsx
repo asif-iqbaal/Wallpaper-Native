@@ -8,7 +8,7 @@ const { startHostedAuth} = useHostedAuth();
 
 const handleSignIn = async ()=> {
     try {
-      await startHostedAuth({mode : 'sign-in'});
+    await startHostedAuth({mode : 'sign-in'});
 
     } catch (error) {
       console.log("Failed Sign in : ",error);
