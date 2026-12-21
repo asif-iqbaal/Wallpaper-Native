@@ -19,6 +19,7 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@/context/ThemeContext";
 
 const categories = ["All", "Nature", "Abstract", "Minimal", "Dark"];
 
@@ -26,7 +27,7 @@ export default function Explore() {
   const [wallpapers, setWallpapers] = useState<WallpaperInterface[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const { theme } = useTheme();
   const [openSheet, setOpenSheet] =
     useState<WallpaperInterface | null>(null);
 
@@ -75,10 +76,11 @@ export default function Explore() {
 
   return (
     <SafeAreaView
-      style={styles.safeArea}
+      style={[styles.safeArea, {backgroundColor : theme.background}]}
       edges={["left", "right", "top"]}
     >
       <ParallaxScrollView
+        
         headerBackgroundColor={{
           dark: "#0F172A",
           light: "#F8FAFC",
@@ -92,17 +94,17 @@ export default function Explore() {
           />
         }
       >
-        <View style={styles.container}>
+        <View style={[styles.container, {backgroundColor : theme.background}]}>
           {/* Header */}
-          <View style={styles.header}>
+          <View style={[styles.header, {backgroundColor : theme.background }]}>
             <View>
-              <Text style={styles.greeting}>DISCOVER</Text>
+              <Text style={[styles.greeting, { color: theme.text }]}>DISCOVER</Text>
 
-              <Text style={styles.title}>
+              <Text style={[styles.title, { color: theme.text }]}>
                 Explore Wallpapers
               </Text>
 
-              <Text style={styles.subtitle}>
+              <Text style={[styles.subtitle,{ color: theme.text }]}>
                 Find the perfect wallpaper for your screen.
               </Text>
             </View>
@@ -183,7 +185,7 @@ export default function Explore() {
           {/* Wallpaper Header */}
           <View style={styles.wallpaperHeader}>
             <View>
-              <Text style={styles.sectionTitle}>
+              <Text style={[styles.sectionTitle,{color : theme.text }]}>
                 Popular Wallpapers
               </Text>
 
@@ -205,7 +207,7 @@ export default function Explore() {
                 color="#6366F1"
               />
 
-              <Text style={styles.loadingText}>
+              <Text style={[styles.loadingText, { color: theme.text }]}>
                 Loading wallpapers...
               </Text>
             </View>
@@ -287,7 +289,6 @@ export default function Explore() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
   },
 
   headerImage: {

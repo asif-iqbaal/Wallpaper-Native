@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   FlatList,
   Image,
@@ -16,6 +16,8 @@ import { useAuth } from "@clerk/expo";
 import ImageCard from "@/components/card";
 import { getLibrary } from "@/services/libraryService";
 import { WallpaperInterface } from "@/constants/interface";
+import { useFocusEffect } from "expo-router";
+import { useTheme } from "@/context/ThemeContext";
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -45,9 +47,10 @@ function WallpaperList({
 }
 
 export default function ForYou() {
+  const { theme} = useTheme();
   return (
     <SafeAreaView
-      style={styles.safeArea}
+      style={[styles.safeArea, {backgroundColor :theme.background}]}
       edges={["top", "left", "right"]}
     >
       <Tab.Navigator
@@ -65,30 +68,40 @@ export default function ForYou() {
             borderRadius: 10,
           },
           tabBarStyle: {
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.background,
             elevation: 0,
             shadowOpacity: 0,
             borderBottomWidth: 1,
             borderBottomColor: "#EEEEEE",
           },
-          tabBarPressColor: "#EDE5FF",
+          tabBarPressColor: theme.text,
           tabBarItemStyle: {
             paddingVertical: 5,
           },
         }}
       >
+
         <Tab.Screen name="Suggested" component={Suggested} />
         <Tab.Screen name="Liked" component={Liked} />
         <Tab.Screen name="Library" component={Library} />
       </Tab.Navigator>
+      {/* <View style={{ flex: 1 }}>
+        <Text>Navigation test</Text>
+      </View> */}
     </SafeAreaView>
   );
 }
 
 // Suggested Screen
 function Suggested() {
+  const { theme, isDark } = useTheme();
+
+  // Dynamic colors for both themes
+  const cardBackground = isDark ? "#1A1A29" : "#F1F5F9";
+  const secondaryText = isDark ? "#AAAAAA" : "#666666";
+  const borderColor = isDark ? "#353544" : "#E2E8F0";
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor :theme.background}]}>
       <View style={styles.header}>
         <Image
           source={require("../../assets/images/favicon.png")}
@@ -112,11 +125,17 @@ function Suggested() {
 
 // Liked Screen
 function Liked() {
+    const { theme, isDark } = useTheme();
+
+  // Dynamic colors for both themes
+  const cardBackground = isDark ? "#1A1A29" : "#F1F5F9";
+  const secondaryText = isDark ? "#AAAAAA" : "#666666";
+  const borderColor = isDark ? "#353544" : "#E2E8F0";
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor : theme.background}]}>
       <View style={styles.pageHeader}>
-        <Text style={styles.pageTitle}>Your Favorites</Text>
-        <Text style={styles.pageSubtitle}>
+        <Text style={[styles.pageTitle, {color : theme.text }]}>Your Favorites</Text>
+        <Text style={[styles.pageSubtitle, {color : theme.text}]}>
           Your liked wallpapers will appear here.
         </Text>
       </View>
@@ -135,7 +154,8 @@ function Library() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  useFocusEffect(
+  useCallback(() => {
     const getUserLibrary = async () => {
       try {
         setLoading(true);
@@ -149,33 +169,34 @@ function Library() {
 
         const data = await getLibrary(token);
 
-        // Extract actual wallpaper objects from library records
         const wallpapers = data.library
           .map((item: any) => item.wallpaper)
           .filter(Boolean);
 
         setWallpaper(wallpapers);
-
       } catch (error: any) {
         console.log("Library error:", error);
-
-        setError(
-          error.response?.data?.message || error.message
-        );
+        setError(error.response?.data?.message || error.message);
       } finally {
         setLoading(false);
       }
     };
 
     getUserLibrary();
-  }, [getToken]);
+  }, [getToken])
+);
+  const { theme } = useTheme();
 
+  // Dynamic colors for both themes
+  // const cardBackground = isDark ? "#1A1A29" : "#F1F5F9";
+  // const secondaryText = isDark ? "#AAAAAA" : "#666666";
+  // const borderColor = isDark ? "#353544" : "#E2E8F0";
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.pageHeader}>
-        <Text style={styles.pageTitle}>Your Library</Text>
+        <Text style={[styles.pageTitle, { color: theme.text }]}>Your Library</Text>
 
-        <Text style={styles.pageSubtitle}>
+        <Text style={[styles.pageSubtitle,{ color: theme.text }]}>
           Your wallpaper collection.
         </Text>
       </View>
@@ -186,7 +207,7 @@ function Library() {
           color="#8050F5"
         />
       ) : error ? (
-        <Text style={styles.emptyText}>{error}</Text>
+        <Text style={[styles.emptyText, { color : theme.text}]}>{error}</Text>
       ) : (
         <WallpaperList wallpapers={wallpaper} />
       )}

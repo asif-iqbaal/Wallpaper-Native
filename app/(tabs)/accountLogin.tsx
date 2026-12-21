@@ -1,37 +1,43 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import {useHostedAuth} from '@clerk/expo/hosted-auth'
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function Account() {
-const { startHostedAuth} = useHostedAuth();
+  const {theme} = useTheme();
+const router = useRouter();
+const { startHostedAuth } = useHostedAuth();
 
-const handleSignIn = async ()=> {
-    try {
-    await startHostedAuth({mode : 'sign-in'});
+const handleSignIn = async () => {
+  try {
+    const result = await startHostedAuth({
+      mode: "sign-in",
+      redirectUrl: "clerk://com.anonymous.myapp.hosted-callback",
+    });
 
-    } catch (error) {
-      console.log("Failed Sign in : ",error);
-       Alert.alert(
-        "Login failed",
-        "Please try signing in again."
-      );
+    if (result?.createdSessionId) {
+      router.replace("/hosted-auth-callback");
     }
-}
+  } catch (error) {
+    console.log("Failed Sign in:", error);
+  }
+};
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, {backgroundColor : theme.background}]}>
       {/* <StatusBar barStyle="dark-content" /> */}
 
-      <View style={styles.content}>
+      <View style={[styles.content, {backgroundColor : theme.background}]}>
         <View style={styles.header}>
           <View style={styles.avatarContainer}>
             <FontAwesome name="user-circle" size={65} color="#6366F1" />
           </View>
 
-          <Text style={styles.title}>Save & Sync Your Favorites</Text>
+          <Text style={[styles.title,{ color : theme.text}]}>Save & Sync Your Favorites</Text>
 
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, {color : theme.text }]}>
             Sign in to keep your favorite places saved and access them anytime,
             anywhere.
           </Text>
@@ -47,10 +53,10 @@ const handleSignIn = async ()=> {
           >
             <FontAwesome name="google" size={22} color="#DB4437" />
 
-            <Text style={styles.buttonText}>Continue with Google</Text>
+            <Text style={[styles.buttonText, {color : theme.text }]}>Continue with Google</Text>
           </Pressable>
 
-          <Text style={styles.footerText}>
+          <Text style={[styles.footerText, {color : theme.text }]}>
             Your favorites, always with you ❤️
           </Text>
         </View>
@@ -134,7 +140,7 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#334155",
+    color: "#252b34",
   },
 
   footerText: {
