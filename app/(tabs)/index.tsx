@@ -20,6 +20,7 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/context/ThemeContext";
+import { router } from "expo-router";
 
 const categories = ["All", "Nature", "Abstract", "Minimal", "Dark"];
 
@@ -109,13 +110,16 @@ export default function Explore() {
               </Text>
             </View>
 
-            <View style={styles.headerIcon}>
+            <Pressable style={styles.headerIcon}
+             onPress={() => router.push("/ai-studio")}
+            >
+
               <Ionicons
                 name="sparkles"
                 size={23}
-                color="#6366F1"
+                color="#705dff"
               />
-            </View>
+            </Pressable>
           </View>
 
           {/* Search */}

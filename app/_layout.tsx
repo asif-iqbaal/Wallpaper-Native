@@ -37,6 +37,11 @@ if (!publishableKey) {
             headerBackTitle: "Back",
           }}
         />
+        <Stack.Screen name="ai-studio"
+        options={{
+          headerShown : true,
+        }}
+        />
       </Stack>
       <Toast />
       </ThemeProvider>
